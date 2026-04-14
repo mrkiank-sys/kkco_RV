@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت رسید KKCO</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+        button { background: #2481cc; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>📋 ثبت رسید جدید</h2>
+    
+    <label>شماره قرارداد / بوکینگ:</label>
+    <input type="text" id="booking" placeholder="مثال: 2603003" required>
+    
+    <label>مبلغ:</label>
+    <input type="number" id="amount" placeholder="605" required>
+    
+    <label>واحد پول:</label>
+    <select id="currency">
+        <option value="AED">AED</option>
+        <option value="USD">USD</option>
+    </select>
+    
+    <label>روش پرداخت:</label>
+    <select id="method">
+        <option value="Cash">نقدی (Cash)</option>
+        <option value="Bank">بانک / انتقال</option>
+        <option value="Crypto">ارز دیجیتال</option>
+        <option value="Cheque">چک</option>
+    </select>
+    
+    <label>نام پرداخت‌کننده:</label>
+    <input type="text" id="customer" placeholder="نام مشتری" required>
+    
+    <label>توضیحات (اختیاری):</label>
+    <input type="text" id="notes" placeholder="یادداشت">
+    
+    <button onclick="submitReceipt()">ثبت رسید</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // تمام صفحه رو پر کنه
+        tg.MainButton.setText("ثبت").show();
+
+        async function submitReceipt() {
+            const data = {
+                booking: document.getElementById('booking').value,
+                amount: document.getElementById('amount').value,
+                currency: document.getElementById('currency').value,
+                method: document.getElementById('method').value,
+                customer: document.getElementById('customer').value,
+                notes: document.getElementById('notes').value,
+                employee: tg.initDataUnsafe.user?.first_name || 'کارمند ناشناس',
+                telegram_id: tg.initDataUnsafe.user?.id,
+                timestamp: new Date().toISOString()
+            };
+
+            // آدرس Webhook n8n رو اینجا بذار (بعداً می‌گی)
+            const webhookUrl = 'https://your-n8n-domain.com/webhook/receipt-submit';
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    tg.showAlert('✅ رسید با موفقیت ثبت شد!');
+                    tg.close(); // ببنده اپ رو
+                } else {
+                    tg.showAlert('خطا در ثبت! دوباره امتحان کن.');
+                }
+            } catch (error) {
+                tg.showAlert('اتصال برقرار نشد. اینترنت چک کن.');
+            }
+        }
+
+        // دکمه اصلی تلگرام هم Submit کنه
+        tg.MainButton.onClick(submitReceipt);
+    </script>
+</body>
+</html>
